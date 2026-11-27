@@ -208,10 +208,62 @@ scene this writeup describes.
 The Tripo account accessible through the existing Clawdy API key currently shows **18,900 credits available and
 0 frozen** through the v3 balance endpoint. Do not commit the key or treat
 that number as a budget constant; re-check `GET /v3/account/balance` before
-batch work. Tripo's Agentic Canvas Workflow Challenge closes **Nov 27, 2026
-at 23:59 UTC** (small cash prizes plus participation credits), but the
-durable product win here is not the contest — it is using the existing
-balance once to close the scene planner's asset gap permanently.
+batch work. Tripo's Agentic Canvas Workflow Challenge closed **Nov 27, 2026
+at 23:59 UTC** — WritersArcade entered (see below). The durable product win
+is not the contest — it is using the existing balance once to close the
+scene planner's asset gap permanently.
+
+### Account tiers verified in-product (Nov 27, 2026, via signed-in web session)
+
+- The **web Studio account (`papaandthejimjams`) is on the Free plan**:
+  200 monthly credits, **no Commercial Use, no Private Models**, 1 concurrent
+  task, 15 exports (H2.5 only). The pricing page: **Pro £8/mo billed yearly**
+  (£15 monthly) with 3,000 monthly credits, commercial use and private models;
+  Max £28/mo yearly with 25,000 credits.
+- **The Clawdy API-key account (18,900 credits) is almost certainly a
+  different account** — the web account shows only the free 200. The licence
+  follows whichever account generates the assets, so the API account's tier
+  must be verified before any batch spend (`GET /v3/account/balance` plus
+  whatever plan endpoint the v3 API exposes).
+- Approximate per-asset credit costs from the in-product FAQ: HD generation
+  15 (H2.5/H3.0/H3.1; 100 for H3.5), retopology 5, Smart UV 20, texture 10 —
+  **~50 credits per production-ready asset** all-in. A curated ~100-asset
+  library ≈ 5,000 credits.
+- Partner code **K8FBC3** (Profile → Redeem Code): 500 bonus credits plus up
+  to 60% off a first subscription, valid through Dec 31, 2026 — relevant if
+  Pro is needed for commercial rights.
+
+### Agentic Canvas — entered Nov 27, 2026, first-hand learnings
+
+Entry submitted at ~23:44 UTC (15 min before deadline): **"Text-to-WebGLB:
+Stylized Prop Production Line for Browser Game Worlds"**, use case game-dev,
+public share link to a live canvas building a weathered lighthouse beacon
+lamp. Judging Dec 2, 2026. What the first run taught:
+
+- **Control mode gates every stage behind a confirmation click** — the agent
+  drafts a step plan, executes one node, then waits. For deadline work,
+  budget a click per node; there is no fire-and-forget mode visible in the
+  default UI.
+- **The agent self-revises.** Our run's first Smart Mesh output was rejected
+  by the agent itself as insufficiently low-poly; it inserted a concept-redraw
+  step ("unmistakable faceted low-poly game-prop geometry") and regenerated
+  the mesh. That is the iteration behavior the challenge judges reward, and
+  it happens autonomously.
+- **The node chain for our pipeline**: Generate Image (concept gate) →
+  Smart Mesh → retopology → texture generation → PBR material maps → GLB
+  export. The concept-image-first ordering is the cheap quality filter —
+  2D iteration before any 3D credits are spent.
+- **Share links are separate from the project URL** and must be explicitly
+  set to "Anyone with the link" — the default is private. The submission
+  form (Tally) validates the originality checkbox strictly; clicking the
+  label text does not check it, the input itself must be clicked.
+- **A 24-hour Canvas premium trial activates on first use** — relevant for
+  batch-throughput planning.
+- The web free tier's 200 credits ≈ 4 production-ready assets; canvas node
+  costs mirror the equivalent Studio features, and failed tasks are refunded.
+- Remaining weakness of the entry: no screenshot/video was uploaded to the
+  form (time ran out fighting the checkbox validation); the share link
+  itself carries the evidence.
 
 **Tactical strategy:**
 
@@ -244,10 +296,11 @@ balance once to close the scene planner's asset gap permanently.
   commercial rights. Verify the subscription tier in Tripo Studio before
   shipping generated assets in paid user worlds.
 
-If entering the Workflow Challenge, the credible WritersArcade workflow is a
-narrow original pipeline — **scene asset gap → concept/reference → Smart Mesh
-→ retopology/Smart UV/PBR → compressed GLB → manifest registration** — not a
-template and not the whole prompt-to-world product.
+The entered workflow is a narrow original pipeline — **scene asset gap →
+concept/reference → Smart Mesh → retopology/Smart UV/PBR → compressed GLB →
+manifest registration** — not a template and not the whole prompt-to-world
+product. For future canvas waves: the same pipeline, re-run per asset
+category, is the reusable batch template the library strategy needs.
 
 ## Licence and attribution
 
