@@ -1,5 +1,14 @@
 # Prompt → World — writersarcade
 
+> **Strategic frame (see [VISION.md](./VISION.md)):** this is a hackathon
+> writeup for the AI 3D Scene Generation / Victoria VR / Meta VR Start work.
+> The durable asset is the schema-contract planner and the Walk/Read/Watch
+> rendering of one `ScenePlan` — infrastructure for the adaptation spine.
+> The hands-first WebXR layer is timeboxed competition work: after judging it
+> becomes a flag-gated *view* of existing worlds, not a surface with its own
+> roadmap. The Tripo asset-library opportunity below is endorsed independent
+> of the contest — it is reusable spine infrastructure.
+
 **Describe a place in plain language. Walk into it as an explorable 3D world.**
 
 Live demo: https://writersarcade.vercel.app/worlds/a-lighthouse-on-a-cliff-at-dusk-its-beam-sweepi-l2vt
@@ -189,10 +198,56 @@ world does not sit on a noon lawn. Structure
 and landmark fallbacks use oak, and props use iron; flora and characters
 stay flat color.
 
-Next: procedurally forged models for subjects with no CC0 equivalent (the
-remaining ~39% of objects are still primitives), and per-object voice. A
+Next: procedurally or AI-forged models for subjects with no CC0 equivalent
+(the remaining ~39% of objects are still primitives), and per-object voice. A
 reshape of the lighthouse saves a new world, so the demo link keeps the
 scene this writeup describes.
+
+## Tripo asset-expansion opportunity (verified Nov 26, 2026)
+
+The Tripo account accessible through the existing Clawdy API key currently shows **18,900 credits available and
+0 frozen** through the v3 balance endpoint. Do not commit the key or treat
+that number as a budget constant; re-check `GET /v3/account/balance` before
+batch work. Tripo's Agentic Canvas Workflow Challenge closes **Nov 27, 2026
+at 23:59 UTC** (small cash prizes plus participation credits), but the
+durable product win here is not the contest — it is using the existing
+balance once to close the scene planner's asset gap permanently.
+
+**Tactical strategy:**
+
+- **Do not generate per player or per world at runtime.** Generation latency,
+  licensing questions, and cost would become part of the user path. Use
+  Tripo once to build a curated expansion library, then serve static GLBs
+  like the existing Kenney pack.
+- **Start with one pilot asset** for a subject that currently falls back to
+  a primitive. Prove prompt → GLB → compression → manifest registration →
+  renderer placement before any batch spend.
+- **Batch only high-frequency gaps.** First target list should come from
+  planner misses and common prompt subjects: expressive NPCs, signage,
+  vehicles, furniture, market/food objects, artifacts, and interior props.
+  Avoid one-off objects that only fit a single demo world.
+- **Bake and compress.** Keep the offline guarantee: assets are committed or
+  otherwise statically served, never fetched from Tripo at play time. Measure
+  every accepted GLB after quantization/texture resize; reject or regenerate
+  anything that cannot fit the scene budget.
+- **Keep the fallback contract.** `assetKey` remains optional, primitives
+  remain the guaranteed fallback, and planner repair must never depend on a
+  Tripo asset existing.
+- **Access without exposing the key.** Use `TRIPO_API_KEY` as a server-only
+  secret in `.env.local` or the deployment environment. The owner already has
+  a working Tripo key configured for Clawdy; copy that value through the
+  private secret path or create a new key in Tripo Console. Never commit it
+  and never expose it through `NEXT_PUBLIC_` — generation must run in a
+  server route, script, or offline asset job, not browser code.
+- **Confirm plan/license before production use.** Tripo free-tier outputs are
+  described as public/non-commercial; the API balance alone does not prove
+  commercial rights. Verify the subscription tier in Tripo Studio before
+  shipping generated assets in paid user worlds.
+
+If entering the Workflow Challenge, the credible WritersArcade workflow is a
+narrow original pipeline — **scene asset gap → concept/reference → Smart Mesh
+→ retopology/Smart UV/PBR → compressed GLB → manifest registration** — not a
+template and not the whole prompt-to-world product.
 
 ## Licence and attribution
 
