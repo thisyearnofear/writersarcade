@@ -1,9 +1,9 @@
 import Link from 'next/link'
 
 const VIEWS = [
-  { id: 'walk', label: 'Walk', hint: 'Step into the place', href: (slug: string) => `/worlds/${slug}` },
-  { id: 'read', label: 'Read', hint: 'The story as panels', href: (slug: string) => `/worlds/${slug}/comic` },
-  { id: 'watch', label: 'Watch', hint: 'The same beats as cards', href: (slug: string) => `/worlds/${slug}/film` },
+  { id: 'walk', label: 'Walk', hint: 'Step into the place', path: '' },
+  { id: 'read', label: 'Read', hint: 'The story as panels', path: '/comic' },
+  { id: 'watch', label: 'Watch', hint: 'The same beats as cards', path: '/film' },
 ] as const
 
 export type StoryView = (typeof VIEWS)[number]['id']
@@ -18,18 +18,28 @@ export function WorldStoryHeader({
   prompt,
   ready,
   active,
+  basePath,
+  backHref,
+  backLabel,
 }: {
   slug: string
   title: string
   prompt: string
   ready: boolean
   active: StoryView
+  /** Where the view switcher links. Defaults to the standalone world routes;
+   *  game scenes pass `/games/<slug>/scene` so the same three views exist there. */
+  basePath?: string
+  /** Override the back link (defaults to the worlds index). */
+  backHref?: string
+  backLabel?: string
 }) {
+  const base = basePath ?? `/worlds/${slug}`
   return (
     <header className="border-b border-white/10">
       <div className="flex items-center gap-3 px-3 py-2 sm:px-4">
-        <Link href="/worlds" className="shrink-0 text-sm text-white/60 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
-          ← Worlds
+        <Link href={backHref ?? '/worlds'} className="shrink-0 text-sm text-white/60 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
+          ← {backLabel ?? 'Worlds'}
         </Link>
         <div className="min-w-0 flex-1 text-center">
           <p className="truncate text-sm font-semibold text-white">{title}</p>
@@ -45,7 +55,7 @@ export function WorldStoryHeader({
               return (
                 <Link
                   key={view.id}
-                  href={view.href(slug)}
+                  href={`${base}${view.path}`}
                   aria-current={current ? 'page' : undefined}
                   aria-label={`${view.label}. ${view.hint}`}
                   className={

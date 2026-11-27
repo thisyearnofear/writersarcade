@@ -13,10 +13,13 @@ export function WorldViewBeacon({
   worldSlug,
   view,
   genre,
+  surface = 'worlds',
 }: {
   worldSlug: string
   view: 'walk' | 'read' | 'watch'
   genre?: string | null
+  /** 'worlds' for standalone worlds, 'game-scene' when the same views render a game's bundled scene. */
+  surface?: 'worlds' | 'game-scene'
 }) {
   const fired = useRef(false)
 
@@ -29,7 +32,7 @@ export function WorldViewBeacon({
       view,
       genre: genre ?? undefined,
       referrer: ref ?? undefined,
-      surface: 'worlds',
+      surface,
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])

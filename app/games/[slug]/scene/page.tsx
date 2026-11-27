@@ -1,12 +1,10 @@
 import { notFound } from 'next/navigation'
-import Link from 'next/link'
 import { prisma } from '@/lib/prisma'
 import { config } from '@/lib/config'
-import { ThemeWrapper } from '@/components/layout/ThemeWrapper'
-import { Header } from '@/components/layout/header'
-import { Footer } from '@/components/layout/footer'
 import { DioramaLoader } from '@/components/scene/diorama-loader'
 import { SceneGate } from '@/components/scene/scene-gate'
+import { WorldStoryHeader } from '@/components/worlds/world-story-header'
+import { WorldViewBeacon } from '@/components/worlds/world-view-beacon'
 import { BUNDLED_SCENE_PAYMENT_REF } from '@/lib/scene-billing'
 import type { ScenePlan } from '@/domains/games/services/scene-planner.service'
 import type { Metadata } from 'next'
@@ -34,6 +32,12 @@ export async function generateMetadata({ params }: ScenePageProps): Promise<Meta
   }
 }
 
+/**
+ * Walk — the game's bundled scene as a step-in world. One object model: the
+ * same ScenePlan also renders as panels (./comic) and title cards (./film)
+ * through the shared view switcher. The pending/payment gate lives here; the
+ * other two views redirect here when there is no completed scene yet.
+ */
 export default async function GameScenePage({ params }: ScenePageProps) {
   const { slug } = await params
 
@@ -47,33 +51,39 @@ export default async function GameScenePage({ params }: ScenePageProps) {
 
   const scene = game.scene
   const ready = scene?.status === 'completed' && scene.sceneJson
+  const sceneTitle = ready
+    ? ((scene.sceneJson as { title?: string }).title ?? game.title)
+    : game.title
 
   return (
-    <ThemeWrapper theme="arcade">
-      <Header />
-      <main className="flex h-[calc(100vh-4rem)] flex-col">
-        <div className="flex items-center justify-between border-b border-white/10 px-4 py-2">
-          <Link href={`/games/${slug}`} className="text-sm text-white/60 hover:text-white">
-            ← Back to {game.title}
-          </Link>
-          <Link href={`/games/${slug}/worlds`} className="text-sm text-white/60 hover:text-white">
-            All worlds →
-          </Link>
-        </div>
-        <div className="min-h-0 flex-1 bg-black">
-          {ready ? (
-            <DioramaLoader scene={scene.sceneJson as unknown as ScenePlan} slug={slug} hasThumbnail={Boolean(scene.thumbnailUrl)} />
-          ) : (
-            <SceneGate
-              slug={slug}
-              status={scene?.status ?? 'idle'}
-              error={scene?.error}
-              bundled={scene?.paymentRef === BUNDLED_SCENE_PAYMENT_REF}
-            />
-          )}
-        </div>
+    <div className="flex h-screen flex-col bg-black">
+      <WorldViewBeacon worldSlug={game.slug} view="walk" genre={game.genre} surface="game-scene" />
+      <WorldStoryHeader
+        slug={game.slug}
+        title={sceneTitle}
+        prompt={game.tagline}
+        ready={Boolean(ready)}
+        active="walk"
+        basePath={`/games/${game.slug}/scene`}
+        backHref={`/games/${game.slug}`}
+        backLabel={game.title}
+      />
+      <main className="min-h-0 flex-1">
+        {ready ? (
+          <DioramaLoader
+            scene={scene.sceneJson as unknown as ScenePlan}
+            slug={slug}
+            hasThumbnail={Boolean(scene.thumbnailUrl)}
+          />
+        ) : (
+          <SceneGate
+            slug={slug}
+            status={scene?.status ?? 'idle'}
+            error={scene?.error}
+            bundled={scene?.paymentRef === BUNDLED_SCENE_PAYMENT_REF}
+          />
+        )}
       </main>
-      <Footer />
-    </ThemeWrapper>
+    </div>
   )
 }
