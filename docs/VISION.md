@@ -204,14 +204,20 @@ is a swappable input.
 
 ## Priority sequence
 
-1. **Instrument the funnel end-to-end** (`ProductAnalyticsEvent` is already
-   persisted — build the one dashboard: starts → completions → shares →
-   creations → purchases, by source and form). Every later decision reads
-   from this.
-2. **Unify the object model**: game pipeline and `/worlds` pipeline share one
-   plan type, so every generated game automatically has comic, film and world
-   views.
-3. **One front door**: single creation flow; `/worlds` as demo + view.
+1. ✅ **Instrument the funnel end-to-end** — shipped Nov 28, 2026. Worlds +
+   purchase tracking, server-side events, `/admin/funnel` dashboard with
+   7/30/90-day windows. Every later decision reads from this.
+2. ✅ **Unify the object model** — shipped Nov 28, 2026. One `ScenePlan` type
+   already served both pipelines; now every game scene renders walk/read/watch
+   through the shared views (`/games/[slug]/scene`, `/scene/comic`,
+   `/scene/film`) at zero extra generation cost. Deliberately not done: merging
+   the `World`/`GameScene` tables (lifecycle-different, additive-migration
+   cost, nothing user-facing blocked).
+3. ✅ **One front door** — core shipped Nov 28, 2026. `/worlds` accepts pasted
+   articles (8k chars); "Illustrate this story" continues into `/generate` by
+   world-slug handoff; `world_adaptation_started` measures the free→paid
+   conversion. Remaining: conversion threading into the Game row (joinable by
+   `promptText` for now), optional `World.sourceUrl` provenance column.
 4. **Distribution hardening**: embeds, OG cards, `?ref=` attribution, share
    objects (the film montage is the strongest one — make it cheap and fast).
 5. **Prove willingness-to-pay**: 1–2 publisher/creator pilots using the
@@ -220,6 +226,15 @@ is a swappable input.
    over quiz-grade tools.
 6. Only then: revive distribution agents (Flynn on cheaper channels) and
    expand ritual surfaces, each gated on funnel evidence.
+
+> ⚠️ **Production blocker (found Nov 28, 2026):** `POST /api/worlds` returns
+> 502 on every request in production — the free front door is down. GET
+> endpoints and the DB are healthy; evidence points to the planner's paid
+> provider credentials (missing or exhausted key in the Vercel prod env —
+> consistent with earlier "insufficient credit" live-test failures), not code.
+> Priorities 1–3 cannot convert anyone until this is fixed. Owner decision:
+> re-fund the provider or consciously pause the free tier — do not pour
+> distribution effort into a broken door.
 
 ## Sources
 
