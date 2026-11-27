@@ -4,6 +4,7 @@ import { createOrder } from '@/lib/integrations/etherfuse'
 import { getActor } from '@/services/auth'
 import { z } from 'zod'
 import { v4 as uuidv4 } from 'uuid'
+import { trackServerEvent } from '@/services/server-analytics'
 
 const orderSchema = z.object({
   quoteId: z.string().min(1),
@@ -76,6 +77,12 @@ export async function POST(request: NextRequest) {
         status: 'pending',
       },
     })
+
+    void trackServerEvent('credits_purchase_started', {
+      rail: 'fiat',
+      credits: creditAmount,
+      amountCents: validated.fiatAmount,
+    }, '/api/ramp/order')
 
     return NextResponse.json({
       success: true,

@@ -31,6 +31,12 @@ const SAFE_PROPERTY_KEYS = new Set([
   'choiceIndex',
   'gameSlug',
   'style',
+  'worldSlug',
+  'rail',
+  'credits',
+  'amountCents',
+  'referrer',
+  'view',
 ])
 
 function sanitizeProperties(

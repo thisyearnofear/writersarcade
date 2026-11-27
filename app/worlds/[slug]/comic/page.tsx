@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import { prisma } from '@/lib/prisma'
 import { asStorySource, beatsFromScene } from '@/lib/story-beats'
 import { WorldStoryHeader, WorldStoryPending } from '@/components/worlds/world-story-header'
+import { WorldViewBeacon } from '@/components/worlds/world-view-beacon'
 import { StoryComic } from '@/components/worlds/story-comic'
 
 export const dynamic = 'force-dynamic'
@@ -34,6 +35,7 @@ export default async function WorldComicPage({ params }: WorldPageProps) {
 
   return (
     <div className="flex h-screen flex-col bg-black">
+      <WorldViewBeacon worldSlug={world.slug} view="read" genre={world.genre} />
       <WorldStoryHeader
         slug={world.slug}
         title={world.title}

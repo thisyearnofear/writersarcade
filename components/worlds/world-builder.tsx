@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { TitleSequence, type TitleCard } from '@/components/generation/title-sequence'
 import { SHOWCASE_WORLD } from '@/lib/showcase-world'
+import { trackEvent } from '@/services/analytics'
 
 interface WorldSummary {
   slug: string
@@ -97,6 +98,7 @@ export function WorldBuilder() {
     }
     setError(null)
     setBusy(true)
+    trackEvent('world_build_started', { genre, surface: 'worlds' })
     const controller = new AbortController()
     buildAbort.current = controller
     const timer = window.setTimeout(() => controller.abort(), 100_000)
@@ -109,13 +111,16 @@ export function WorldBuilder() {
       })
       const body = await res.json().catch(() => ({}))
       if (!res.ok || !body.success) {
+        trackEvent('world_build_failed', { genre, surface: 'worlds' })
         setError(body.error || 'Could not build that world. Your description is still here.')
         setBusy(false)
         return
       }
+      trackEvent('world_build_succeeded', { genre, surface: 'worlds', worldSlug: body.data.slug })
       router.push(`/worlds/${body.data.slug}`)
     } catch (err) {
       const aborted = err instanceof DOMException && err.name === 'AbortError'
+      if (!aborted) trackEvent('world_build_failed', { genre, surface: 'worlds' })
       setError(
         aborted
           ? 'That build was cancelled or took too long. Your description is still here.'

@@ -4,6 +4,7 @@ import {
   verifyWebhookSignature,
 } from '@/lib/integrations/etherfuse'
 import { reportServerError } from '@/services/error-reporting'
+import { trackServerEvent } from '@/services/server-analytics'
 import { logger } from '@/lib/config'
 import { ok, fail, apiHandler } from '@/lib/api-response'
 
@@ -49,6 +50,12 @@ export const POST = apiHandler(async (request) => {
           },
         }),
       ])
+
+      void trackServerEvent('credits_purchased', {
+        rail: 'fiat',
+        credits: transaction.creditAmount,
+        amountCents: transaction.fiatAmount,
+      }, '/api/ramp/webhook')
 
       logger.info(
         `[Ramp Webhook] Credited ${transaction.creditAmount} to user ${transaction.userId}`

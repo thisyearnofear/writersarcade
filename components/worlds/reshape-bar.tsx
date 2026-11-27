@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { trackEvent } from '@/services/analytics'
 
 const SUGGESTIONS = [
   'Make it night',
@@ -31,6 +32,7 @@ export function ReshapeBar({ slug, forks = false }: { slug: string; forks?: bool
     setError(null)
     setNote(null)
     setBusy(true)
+    trackEvent('world_reshape_submitted', { worldSlug: slug, surface: 'worlds' })
     const controller = new AbortController()
     const timer = window.setTimeout(() => controller.abort(), 100_000)
     try {

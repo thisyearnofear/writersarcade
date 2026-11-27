@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import { prisma } from '@/lib/prisma'
 import { DioramaLoader } from '@/components/scene/diorama-loader'
 import { ReshapeBar } from '@/components/worlds/reshape-bar'
+import { WorldViewBeacon } from '@/components/worlds/world-view-beacon'
 import { WorldStoryHeader, WorldStoryPending } from '@/components/worlds/world-story-header'
 import { isShowcaseSlug } from '@/lib/showcase-world'
 import type { ScenePlan } from '@/domains/games/services/scene-planner.service'
@@ -35,6 +36,7 @@ export default async function WorldPage({ params }: WorldPageProps) {
 
   return (
     <div className="flex h-screen flex-col bg-black">
+      <WorldViewBeacon worldSlug={world.slug} view="walk" genre={world.genre} />
       <WorldStoryHeader
         slug={world.slug}
         title={world.title}

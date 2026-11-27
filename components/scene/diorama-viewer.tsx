@@ -11,6 +11,7 @@ import { XR } from '@react-three/xr'
 import { getDioramaXRStore } from '@/components/scene/xr-store'
 import { VRButton } from '@/components/scene/vr-button'
 import { Walker } from '@/components/scene/walker'
+import { trackEvent } from '@/services/analytics'
 import { FlatGround, hasGroundMaps, TexturedGround } from '@/components/scene/ground-surface'
 
 interface DioramaViewerProps {
@@ -1302,6 +1303,10 @@ export function DioramaViewer({ scene, slug, hasThumbnail = false, standalone = 
                 onClick={() => {
                   const canvas = glRef.current?.domElement
                   if (!canvas) return
+                  trackEvent('world_step_in', {
+                    worldSlug: storySlug ?? slug,
+                    surface: standalone ? 'worlds' : 'game',
+                  })
                   setIntro(false)
                   setWalkHint(null)
                   setWalking(true)

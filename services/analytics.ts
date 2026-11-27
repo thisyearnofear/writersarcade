@@ -40,6 +40,14 @@ export const ANALYTICS_EVENT_NAMES = [
   'panel_drafted',
   'hero_artifact_shared',
   'basepaint_stage_toggled',
+  'world_build_started',
+  'world_build_succeeded',
+  'world_build_failed',
+  'world_viewed',
+  'world_step_in',
+  'world_reshape_submitted',
+  'credits_purchase_started',
+  'credits_purchased',
 ] as const
 
 export type AnalyticsEventName = typeof ANALYTICS_EVENT_NAMES[number]

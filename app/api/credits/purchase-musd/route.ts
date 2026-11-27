@@ -4,6 +4,7 @@ import { getActor } from '@/services/auth'
 import { ok, fail, apiHandler } from '@/lib/api-response'
 import { logger } from '@/lib/config'
 import { reportServerError } from '@/services/error-reporting'
+import { trackServerEvent } from '@/services/server-analytics'
 import { verifyMusdTreasuryTransfer, isMezoHolderOnChain } from '@/services/payments/payment-verifier'
 import { MEZO_TESTNET_CHAIN_ID, MEZO_MAINNET_CHAIN_ID } from '@/lib/wallet/chains'
 
@@ -170,6 +171,13 @@ export const POST = apiHandler(async (request) => {
       musdWei: verified.amount.toString(),
       creditsGranted,
     })
+
+    void trackServerEvent('credits_purchased', {
+      rail: 'musd',
+      network: verified.network,
+      credits: creditsGranted,
+      amountCents: fiatCentsEquivalent,
+    }, '/api/credits/purchase-musd')
 
     return ok({
       creditsGranted,
