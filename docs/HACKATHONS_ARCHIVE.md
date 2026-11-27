@@ -2,7 +2,9 @@
 
 > **Status: archived.** Everything here is past hackathon submission history preserved for reference. Not actively maintained.
 >
-> **Live exception:** Flynn, the Photon iMessage agent, is the only live hackathon-derived surface. See [`docs/IMESSAGE_AGENT.md`](./IMESSAGE_AGENT.md).
+> **Policy (since Nov 27, 2026):** hackathons are timeboxed R&D, not roadmap — enter only when the build is something the product spine already needs, and make a documented kill/keep decision within two weeks of judging. See [VISION.md](./VISION.md#strategy-principles), principle 5.
+>
+> **Flynn, the Photon iMessage agent, is mothballed as of Nov 27, 2026** (zero measured usage at nonzero recurring cost). Agent logic kept; revival path documented in [`docs/IMESSAGE_AGENT.md`](./IMESSAGE_AGENT.md).
 
 ## 1. BasePaint Hackathon (Aug 1–8, 2026)
 
@@ -45,8 +47,19 @@
 protocol-depth projects (4 DeFi on veBTC/MUSD-vault/veMEZO primitives +
 Mezonk prediction markets with contract-locked MUSD). Judges = Mezo core
 team; they reward MUSD held/routed through contracts, not checkout rails.
-**Wave 2 (Nov 2–15, $5k, proportional rewards) strategy:**
-[`MEZO_BUILDATHON_W2.md`](./MEZO_BUILDATHON_W2.md).
+
+**Wave 2 result (Nov 24, 2026):** did not place again, despite shipping
+`ArcadeMusdFloat` (the credit float moved on-chain). 163 projects judged;
+all 15 prize slots went to protocol-depth DeFi (Feasy, a BTC savings vault,
+took the highest score). Consumer applications did not place in either wave.
+**Kill/keep decision:** MUSD rail stays live as a payment option behind
+credits; all further Mezo-specific depth frozen unless externally funded.
+Strategy and outcome detail: [`MEZO_BUILDATHON_W2.md`](./MEZO_BUILDATHON_W2.md).
+
+**Lesson (now encoded in [VISION.md](./VISION.md) principle 5):** two waves,
+two misses, same reason — sponsor-judged hackathons reward ecosystem depth,
+not user value. Hackathon builds are timeboxed R&D that must serve the
+product spine first.
 
 ## 4. CDR Hackathon by Story Protocol (May 27–Jun 5, 2026, $3k)
 

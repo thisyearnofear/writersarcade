@@ -2,7 +2,7 @@
 
 ## Overview
 
-writersarcade turns articles into interactive, mintable games. Players pay with writer coins, creators mint and share games, and revenue splits are enforced on-chain.
+writersarcade is the adaptation engine for published writing: a specific article, essay or post becomes a playable story, comic, film and walkable world — views of one adaptation — with provenance and revenue flowing back to the writer. On-chain rails (writer coins on Base, MUSD on Mezo) are invisible settlement behind the credits economy. Strategy and positioning: [VISION.md](./VISION.md).
 
 ## System Architecture
 
@@ -312,8 +312,9 @@ See [`docs/HACKATHONS_ARCHIVE.md`](./HACKATHONS_ARCHIVE.md#3-mezo-hackathon-musd
 - Atomic on-chain revenue splits (Platform / Writer / Creator)
 - Native integration with MUSD token (`0x1189...Ac503`)
 
-**MezoBoostedSplitter** 🆕 (`0x56Ee5A3f122da00B635DdbB319708e24450aEB89`)
-- v2 with 10% creator boost for MEZO holders (≥ 1 MEZO)
+**MezoBoostedSplitter** 🆕
+- v2 (`0x56Ee5A3f122da00B635DdbB319708e24450aEB89`, superseded)
+- v3 — live (`0x5eEb15C32F54B242B07B5Dc23859a3DC71D0C592`): `payForGeneration` + `payAndMintGame` with 10% creator boost for MEZO holders (≥ 1 MEZO)
 
 **GameNFTMezo** 🆕 (`0xb6001687e4700843e0a04a442031525f669465e7`)
 - Open-mint ERC-721 for minting comics directly on Mezo (no MINTER_ROLE required)

@@ -1,5 +1,10 @@
 # Platform Features
 
+> This doc inventories **what exists**. What gets built and why lives in
+> [VISION.md](./VISION.md) — the adaptation-engine north star, positioning,
+> and priority sequence. Where this doc's roadmap conflicts with VISION.md,
+> VISION.md wins.
+
 ## Core Flows
 
 ### Creation UX Contract
@@ -352,12 +357,16 @@ The first-run creation flow follows the [Creation UX Contract](./CREATION_UX.md)
 
 ### Future Roadmap
 
+**The priority sequence lives in [VISION.md](./VISION.md#priority-sequence)** (funnel instrumentation → unified object model → one front door → distribution hardening → publisher pilots). The items below are unscheduled inventory — candidates to pull into that sequence, not commitments:
+
 - **Media Expansion**: Directed cut (`reference-to-video`), animated BasePaint canvas for Daily, social sharing integrations, animated panel transitions
 - **Advanced Gameplay**: Branching narratives with consequences, character stats, multiplayer story contributions, persistent game worlds
 - **Farcaster Integration**: Webhook notifications, push notifications for new games from followed writers, `NotificationToken` model
 - Multi-asset derivative games, remix collections
 - **Platform Scaling**: Redis caching, BullMQ background jobs, database read replicas, CDN for static assets, APM
 
+Alignment filter before scheduling any of these (VISION.md): does it make story artifacts materially better, reduce creation/distribution friction, increase writer revenue/ownership, produce reusable spine infrastructure, or measurably increase plays/completions/shares/paid conversion? If not, it waits.
+
 ## Past Hackathons (Archived)
 
-All hackathon history except the live Flynn/Photon iMessage agent lives in [`docs/HACKATHONS_ARCHIVE.md`](./HACKATHONS_ARCHIVE.md): BasePaint (Aug 2026), Inco Summer Game Jam, Mezo MUSD track, CDR, Etherfuse, SuperRare, Arbitrum, Bitso.
+All hackathon history — including the now-mothballed Flynn/Photon iMessage agent — lives in [`docs/HACKATHONS_ARCHIVE.md`](./HACKATHONS_ARCHIVE.md): BasePaint (Aug 2026), Inco Summer Game Jam, Mezo MUSD track, CDR, Etherfuse, SuperRare, Arbitrum, Bitso.

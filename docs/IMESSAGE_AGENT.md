@@ -2,12 +2,26 @@
 
 A Spectrum-based iMessage agent that turns a link to prose into a playable story — and, later, hands back the film of the run.
 
-## Status: live
+## Status: mothballed (Nov 27, 2026)
 
-- **Running** as PM2 process `flynn-imessage` on `snel-bot` (`/home/deploy/imessage-agent/current`), connected outbound to Photon's managed iMessage lines via the cloud provider.
-- Deploy: `pnpm deploy:imessage` (first run: `--seed-env`). Dependencies install **on the remote** — do not install locally into the release (darwin binaries crash Linux).
+Flynn is **down and intentionally so**. The managed iMessage lines (Photon cloud) were a recurring cost with zero measured usage, so the subscription was allowed to lapse rather than paying for an idle dependency. This was a deliberate kill/keep decision per the hackathon policy in [VISION.md](./VISION.md) — the *behavior* Flynn embodies (text a link, get a playable story back) remains strategically validated; the iMessage *channel* was the fragile part (platform fees, Apple gatekeeper risk).
+
+**Mothballed state:**
+
+- PM2 process `flynn-imessage` on `snel-bot` is stopped; the release at `/home/deploy/imessage-agent/current` is intact.
+- Agent logic in `apps/imessage-agent/` is **kept, not deleted** — it is the canonical implementation of the messaging-distribution thesis below.
+- `NEXT_PUBLIC_FLYNN_IMESSAGE` is unset in production, so "text it to Flynn" links stay hidden (they are designed to disappear when the var is absent). Do not re-set it without a live line.
+- No payment/credit logic was ever wired in — every Flynn generation was free. Any revival must include a cost model.
+
+**Revival conditions** (all three, per [VISION.md](./VISION.md) priority 6):
+
+1. The core funnel shows the creation → play → share loop working on the web (without Flynn, web distribution must stand on its own first).
+2. Channel is **WhatsApp or Telegram first** — no Apple tax, and Spectrum multiplexes both from the same agent loop. iMessage only if unit economics clearly clear the platform fee.
+3. A cost-per-attributed-play budget is set in advance, measured via the existing `?ref=flynn` attribution.
+
+**To revive:** re-subscribe/reconnect the Spectrum cloud provider for the chosen channel, `pnpm deploy:imessage` (dependencies install **on the remote** — do not install locally into the release, darwin binaries crash Linux), re-seed env, set the channel's address env var, and re-enable the in-app surface. The deploy and DB notes below are still accurate as of the mothball date:
+
 - Production DB runs Prisma 6.19.3 engine-free (`engineType: "client"` + Neon WS adapter) — no native `libquery_engine` in function bundles.
-- **In-app surface:** set `NEXT_PUBLIC_FLYNN_IMESSAGE` to the managed line's address (phone `+1…` or iMessage email) to light up "text it to Flynn" links on the landing + generate pages (`sms:` deep link with prefilled body). Unset → links hide.
 - Video providers: `VIDEO_PROVIDER=fal` in prod (fal H3 primary, Runware kling secondary).
 
 ## Why it exists (strategy)

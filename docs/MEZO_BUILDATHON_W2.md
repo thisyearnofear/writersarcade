@@ -1,6 +1,19 @@
 # Mezo Buildathon — Wave 2 submission kit (WritersArcade)
 
-Status: **submitted-day build**. Wave 2 window **Nov 2–15, 2026**, pool
+> **Status: concluded — did not place (winners announced Nov 24, 2026).**
+> Judges reviewed 163 Wave 2 projects; the top 5 and the 10-team second tier
+> (mbLP, Microtrove, Lockless, TinyVault, Ferry, Mezher, Keel, Bustline,
+> Envelope, Mezodot) are all protocol-depth DeFi projects — Feasy, a BTC
+> savings vault, took the highest score. Even with `ArcadeMusdFloat` moving
+> our credit float on-chain, consumer applications did not place in either
+> wave. **Kill/keep decision (per [VISION.md](./VISION.md) principle 5): the
+> MUSD rail stays live as a payment option behind credits and
+> `ArcadeMusdFloat` remains the auditable float, but all further
+> Mezo-specific depth (sMUSD yield routing, prize tournaments, Flynn MUSD
+> top-ups, mainnet deploy) is frozen unless Mezo or another funder pays for
+> it.** This doc is preserved as submission history.
+
+Wave 2 window **Nov 2–15, 2026**, pool
 **$5,000 in MEZO**, judged by the Mezo core team on AKINDO. Wave 1 outcome
 and what it taught us: see "Outcome" in
 [`MEZO_BUILDATHON_W1.md`](./MEZO_BUILDATHON_W1.md).
@@ -50,7 +63,7 @@ Ordered by judge-impact per unit of effort. #1+#2 alone are a credible
 - Testnet-only was likely a scoring hit under "Technical Implementation."
 
 ### 2. Flynn iMessage MUSD top-ups — the Track 2 differentiator
-- Flynn (`apps/imessage-agent/src/flynn.ts`, live as PM2 `flynn-imessage`)
+- Flynn (`apps/imessage-agent/src/flynn.ts`, live at submission time as PM2 `flynn-imessage`; since mothballed — see IMESSAGE_AGENT.md)
   already does the full loop: inbound URL → `generateGame` → reveal + film.
   **No payment/credit logic exists yet** — every message currently generates
   free.

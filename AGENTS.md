@@ -4,6 +4,23 @@ Operational guidance for AI agents (and humans) working in this repository. Thes
 rules prevent silent data loss or unintended live changes. Follow them **before**
 mutating anything that reaches production.
 
+## 🧭 Strategic frame: read docs/VISION.md before planning work
+
+[`docs/VISION.md`](docs/VISION.md) is the north star — positioning, landscape
+evidence, priority sequence, and what-we-are-not-doing. Before proposing or
+scoping feature work, check it. Key implications for agents:
+
+- **The spine**: Source → one Adaptation contract → Forms (game/comic/film/world
+  as views) → Distribution → Economy. Don't build parallel pipelines or
+  form-specific generation paths.
+- **Crypto is invisible settlement** — credits are the only user-facing currency.
+  Don't add user-facing chain surface area without a paying counterparty.
+- **Hackathons are timeboxed R&D**, not roadmap. Flynn (iMessage) is mothballed;
+  Mezo depth is frozen; VR is a flag-gated view. Don't revive or expand them
+  without checking VISION.md's revival/freeze conditions.
+- **Distribution beats modality** — the constraint is proven demand, not another
+  output format.
+
 ## Repo layout (deploy topology — know where your change ships)
 
 This is a **monorepo with three deploy surfaces and one database**:
@@ -14,10 +31,12 @@ This is a **monorepo with three deploy surfaces and one database**:
 - **`apps/writersarcade-api/`** — a separate **Fastify backend**, deployed to the
   VPS (`snel-bot`) via `npm run deploy:api`.
 - **`apps/imessage-agent/`** — Flynn, the iMessage agent (Photon/Spectrum cloud
-  lines). Deployed to the VPS via `npm run deploy:imessage` as PM2 process
-  `flynn-imessage` running `src/cloud.ts`. `src/index.ts` (local Mac + terminal
-  providers) is dev-only — keep `@spectrum-ts/imessage-local` out of the deploy
-  graph (native SQLite dep).
+  lines). **Mothballed since Nov 27, 2026** — PM2 process stopped, no live
+  line; do not deploy or re-enable without the revival conditions in
+  `docs/IMESSAGE_AGENT.md`. When live it deploys to the VPS via
+  `npm run deploy:imessage` as PM2 process `flynn-imessage` running
+  `src/cloud.ts`. `src/index.ts` (local Mac + terminal providers) is dev-only —
+  keep `@spectrum-ts/imessage-local` out of the deploy graph (native SQLite dep).
 - **Production Postgres — Neon** (`DATABASE_URL` from the Vercel project env).
   This is the app database. The VPS's local Postgres is **not** WritersArcade's DB.
 
