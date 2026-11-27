@@ -4,6 +4,8 @@
 >
 > **Policy (since Nov 27, 2026):** hackathons are timeboxed R&D, not roadmap — enter only when the build is something the product spine already needs, and make a documented kill/keep decision within two weeks of judging. See [VISION.md](./VISION.md#strategy-principles), principle 5.
 >
+> **Post-mortem (Nov 27, 2026):** what won the Mezo Buildathon and the AI Builder Hackathon, why we lost both, and the transferable lessons — [`HACKATHON_POSTMORTEM.md`](./HACKATHON_POSTMORTEM.md).
+>
 > **Flynn, the Photon iMessage agent, is mothballed as of Nov 27, 2026** (zero measured usage at nonzero recurring cost). Agent logic kept; revival path documented in [`docs/IMESSAGE_AGENT.md`](./IMESSAGE_AGENT.md).
 
 ## 1. BasePaint Hackathon (Aug 1–8, 2026)

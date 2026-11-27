@@ -163,7 +163,9 @@ is a swappable input.
    is something the spine already needs (the Tripo asset-library plan is the
    model: the contest is incidental, the asset pipeline is the prize). Every
    hackathon surface gets a documented kill/keep decision within two weeks of
-   judging.
+   judging. Evidence base: [HACKATHON_POSTMORTEM.md](./HACKATHON_POSTMORTEM.md) —
+   what won the Mezo Buildathon and AI Builder Hackathon 2026, and why we
+   placed in neither.
 6. **Measurement before expansion.** One funnel — starts → completions →
    shares → creations → purchases — sliced by source and form, drives every
    prioritization decision. Instrument first, then build.
