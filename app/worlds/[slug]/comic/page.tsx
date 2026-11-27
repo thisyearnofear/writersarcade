@@ -5,6 +5,7 @@ import { asStorySource, beatsFromScene } from '@/lib/story-beats'
 import { WorldStoryHeader, WorldStoryPending } from '@/components/worlds/world-story-header'
 import { WorldViewBeacon } from '@/components/worlds/world-view-beacon'
 import { StoryComic } from '@/components/worlds/story-comic'
+import { IllustrateStoryCta } from '@/components/worlds/illustrate-story-cta'
 
 export const dynamic = 'force-dynamic'
 
@@ -45,7 +46,12 @@ export default async function WorldComicPage({ params }: WorldPageProps) {
       />
       <main className="min-h-0 flex-1 overflow-y-auto">
         {source ? (
-          <StoryComic slug={world.slug} beats={beatsFromScene(source, { prompt: world.prompt })} />
+          <>
+            <StoryComic slug={world.slug} beats={beatsFromScene(source, { prompt: world.prompt })} />
+            <div className="mx-auto w-full max-w-2xl px-4 pb-10">
+              <IllustrateStoryCta slug={world.slug} prompt={world.prompt} />
+            </div>
+          </>
         ) : (
           <WorldStoryPending status={world.status} error={world.error} />
         )}

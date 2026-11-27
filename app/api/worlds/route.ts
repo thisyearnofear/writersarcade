@@ -21,7 +21,7 @@ import {
 export const maxDuration = 120
 
 const createWorldSchema = z.object({
-  prompt: z.string().min(1).max(2000),
+  prompt: z.string().min(1).max(8000),
   genre: z.string().optional(),
 })
 

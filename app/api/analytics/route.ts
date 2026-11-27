@@ -37,6 +37,7 @@ const SAFE_PROPERTY_KEYS = new Set([
   'amountCents',
   'referrer',
   'view',
+  'promptChars',
 ])
 
 function sanitizeProperties(

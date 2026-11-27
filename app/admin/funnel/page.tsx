@@ -124,6 +124,7 @@ export default async function AdminFunnelPage({
           <Row label="World viewed" value={w.events.world_viewed} />
           <Row label="Stepped in (first person)" value={w.events.world_step_in} hint={`${pct(w.stepInRate)} of views`} />
           <Row label="Reshape submitted" value={w.events.world_reshape_submitted} />
+          <Row label="Illustrate this story clicked" value={w.events.world_adaptation_started} hint={`${pct(w.adaptationRate)} of views — the free→paid conversion`} />
           <div className="mt-4 border-t border-white/10 pt-3">
             <p className="mb-2 text-xs text-white/50">Views by form — which rendering do people use?</p>
             <BarTable rows={formRows} empty="No world views yet in this window." />

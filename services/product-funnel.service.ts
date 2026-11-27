@@ -22,6 +22,7 @@ export const WORLD_EVENT_NAMES = [
   'world_viewed',
   'world_step_in',
   'world_reshape_submitted',
+  'world_adaptation_started',
 ] as const
 
 export type WorldEventName = typeof WORLD_EVENT_NAMES[number]
@@ -70,6 +71,9 @@ export interface ProductFunnelReport {
     viewRate: number | null
     /** Share of views that stepped into first-person. */
     stepInRate: number | null
+    /** Share of views that continued into the paid adaptation pipeline —
+     *  the free→paid conversion this surface exists to produce. */
+    adaptationRate: number | null
     /** Views split by rendering (walk / read / watch). */
     viewsByForm: Record<string, number>
   }
@@ -206,6 +210,7 @@ export class ProductFunnelService {
         buildSuccessRate: rate(worldEvents.world_build_succeeded, worldEvents.world_build_started),
         viewRate: rate(worldEvents.world_viewed, worldEvents.world_build_succeeded),
         stepInRate: rate(worldEvents.world_step_in, worldEvents.world_viewed),
+        adaptationRate: rate(worldEvents.world_adaptation_started, worldEvents.world_viewed),
         viewsByForm,
       },
       purchases: {

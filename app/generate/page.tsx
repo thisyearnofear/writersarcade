@@ -1,7 +1,7 @@
 'use client'
 
 import dynamic from 'next/dynamic'
-import { Suspense } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { ThemeWrapper } from '@/components/layout/ThemeWrapper'
@@ -37,6 +37,61 @@ function paymentPathFromParam(value: string | null): PaymentPath | undefined {
   return undefined
 }
 
+/**
+ * World→game handoff: when the "Illustrate this story" continuation arrives
+ * with ?world=<slug>, fetch that world's prompt and prefill the pasted-copy
+ * path with it. The form mounts only once the fetch settles, because
+ * initialSourceText is read at mount. Failure degrades to an unprefilled form —
+ * the continuation is a convenience, never a blocker.
+ */
+function WorldPrefilledGenerator({
+  worldSlug,
+  fallbackPrompt,
+  ...formProps
+}: {
+  worldSlug: string | null
+  fallbackPrompt?: string
+  initialUrl?: string
+  initialSourceKind?: 'article' | 'text'
+  initialPaymentPath?: 'musd' | 'writercoin'
+  initialMode?: 'story' | 'wordle'
+  initialBasePaintDay?: number
+  initialDailyChallenge?: boolean
+}) {
+  const [worldPrompt, setWorldPrompt] = useState<string | null>(null)
+  const [settled, setSettled] = useState(!worldSlug)
+
+  useEffect(() => {
+    if (!worldSlug) return
+    let cancelled = false
+    fetch(`/api/worlds/${encodeURIComponent(worldSlug)}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((body) => {
+        if (cancelled) return
+        const prompt = body?.data?.prompt ?? body?.prompt
+        if (typeof prompt === 'string' && prompt) setWorldPrompt(prompt)
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setSettled(true)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [worldSlug])
+
+  if (!settled) {
+    return (
+      <div className="space-y-4">
+        <CardSkeleton />
+        <CardSkeleton />
+      </div>
+    )
+  }
+
+  return <GameGenerator {...formProps} initialSourceText={worldPrompt ?? fallbackPrompt} />
+}
+
 function GeneratePageContent() {
   const searchParams = useSearchParams()
   const urlParam = searchParams.get('url')
@@ -46,6 +101,7 @@ function GeneratePageContent() {
   // Prefilled copy — lets a 3D world be turned into a comic/film without
   // re-typing the prompt.
   const promptParam = searchParams.get('prompt')
+  const worldParam = searchParams.get('world')
   const sourceParam = searchParams.get('source')
   const isDailyChallenge = searchParams.get('daily') === '1'
   const isBasePaintSource = sourceParam === 'basepaint' || sourceParam === 'daily'
@@ -121,10 +177,11 @@ function GeneratePageContent() {
         )}
 
         <WalletProviders fallback={<WalletLoadingFallback showHeader={false} className="min-h-[50vh] py-12"><CardSkeleton /><CardSkeleton /></WalletLoadingFallback>}>
-          <GameGenerator
+          <WorldPrefilledGenerator
+            worldSlug={worldParam}
+            fallbackPrompt={promptParam || undefined}
             initialUrl={urlParam || undefined}
             initialSourceKind={isTextSource ? 'text' : undefined}
-            initialSourceText={promptParam || undefined}
             initialPaymentPath={payParam}
             initialMode={isWordleMode ? 'wordle' : undefined}
             initialBasePaintDay={isBasePaintSource && basePaintDay && !Number.isNaN(basePaintDay) ? basePaintDay : undefined}

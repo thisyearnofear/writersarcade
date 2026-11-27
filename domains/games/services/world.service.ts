@@ -16,7 +16,10 @@ import { ScenePlannerService, type ScenePlan } from '@/domains/games/services/sc
  * refresh mid-generation does not lose the world.
  */
 
-const MAX_PROMPT_CHARS = 1200
+// Sized for pasted articles, not just sentences — Phase 2 of the one-story
+// plan lets a whole piece of writing enter through /worlds. Bounded so the
+// planner context stays within one comfortable LLM call.
+const MAX_PROMPT_CHARS = 8000
 const MIN_PROMPT_CHARS = 12
 const MAX_REVISION_CHARS = 400
 const MIN_REVISION_CHARS = 8

@@ -210,8 +210,8 @@ export function WorldBuilder() {
               if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) void submit()
             }}
             rows={3}
-            maxLength={1200}
-            placeholder="A lighthouse keeper on a storm-battered cliff who must relight the beacon before the shipwreck…"
+            maxLength={8000}
+            placeholder="Describe a place — or paste a whole article or essay. A lighthouse keeper on a storm-battered cliff who must relight the beacon before the shipwreck…"
             className="mt-2 w-full resize-y rounded-xl border border-border bg-background px-4 py-3 text-base outline-none transition focus:border-brand/60 focus:ring-2 focus:ring-brand/20"
           />
 

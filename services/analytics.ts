@@ -46,6 +46,7 @@ export const ANALYTICS_EVENT_NAMES = [
   'world_viewed',
   'world_step_in',
   'world_reshape_submitted',
+  'world_adaptation_started',
   'credits_purchase_started',
   'credits_purchased',
 ] as const
