@@ -1,6 +1,6 @@
 import { generateText, Output } from 'ai'
 import { z } from 'zod'
-import { getStructuredOutputModel } from '@/lib/ai-model-compatibility'
+import { generateWithProviderFailover } from '@/lib/ai-model-compatibility'
 import type { UserAIPreferences } from '@/lib/user-ai-preferences.service'
 
 export const panelCritiqueSchema = z.object({
@@ -28,15 +28,16 @@ export const MAX_CRITIQUE_RETRIES = 2
  */
 export class PanelCritiqueService {
   static async critique(input: CritiquedInput, userPreferences?: UserAIPreferences): Promise<PanelCritique> {
-    const model = getStructuredOutputModel(userPreferences)
-
-    const { output } = await generateText({
-      model,
-      instructions:
-        'You are a quality critic for an interactive comic panel. Be concrete and terse. Flag only real, actionable defects.',
-      prompt: `NARRATIVE:\n${input.narrative}\n\nIMAGE PROMPT:\n${input.imagePrompt ?? '(none)'}\n\nGENRE: ${input.genre}\n\nJudge the narrative + image prompt. Respond with the structured schema.`,
-      output: Output.object({ schema: panelCritiqueSchema }),
-      maxOutputTokens: 400,
+    const output = await generateWithProviderFailover(userPreferences, async (model) => {
+      const { output } = await generateText({
+        model,
+        instructions:
+          'You are a quality critic for an interactive comic panel. Be concrete and terse. Flag only real, actionable defects.',
+        prompt: `NARRATIVE:\n${input.narrative}\n\nIMAGE PROMPT:\n${input.imagePrompt ?? '(none)'}\n\nGENRE: ${input.genre}\n\nJudge the narrative + image prompt. Respond with the structured schema.`,
+        output: Output.object({ schema: panelCritiqueSchema }),
+        maxOutputTokens: 400,
+      })
+      return output
     })
 
     return output

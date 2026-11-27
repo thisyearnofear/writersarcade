@@ -1,6 +1,6 @@
 import { generateText, Output } from 'ai'
 import { z } from 'zod'
-import { getStructuredOutputModel } from '@/lib/ai-model-compatibility'
+import { generateWithProviderFailover } from '@/lib/ai-model-compatibility'
 import type { UserAIPreferences } from '@/lib/user-ai-preferences.service'
 import { scenePlanSchema, sanitizeScenePlan, type ScenePlan } from './scene-planner.service'
 import type { StoryPlan } from './story-planner.service'
@@ -40,8 +40,6 @@ export class SceneCritiqueService {
     input: SceneCritiqueInput,
     userPreferences?: UserAIPreferences
   ): Promise<SceneCritique> {
-    const model = getStructuredOutputModel(userPreferences)
-
     const context = [
       input.articleContext ? clampCopy(input.articleContext) : input.description ?? '',
       input.storyPlan ? `STORY PLAN:\n${JSON.stringify(input.storyPlan, null, 2)}` : '',
@@ -49,17 +47,20 @@ export class SceneCritiqueService {
       .filter(Boolean)
       .join('\n\n')
 
-    const { output } = await generateText({
-      model,
-      instructions: `You are the creative director reviewing a WritersArcade diorama — an explorable 3D scene generated from an interactive comic's story plan.
+    const output = await generateWithProviderFailover(userPreferences, async (model) => {
+      const { output } = await generateText({
+        model,
+        instructions: `You are the creative director reviewing a WritersArcade diorama — an explorable 3D scene generated from an interactive comic's story plan.
 Critique the SCENE PLAN against the SOURCE MATERIAL on:
 - Story fidelity: do zones dramatize the arc beats? Do NPC personas and narrativeHooks reference real story moments?
 - Layout readability: are objects spread out, anchored by landmarks, free of obvious overlaps (compare positions numerically)?
 - Interactivity: enough interactables with meaningful hooks? Does the game objective resolve to real, clickable objects the player can actually find?
 - Palette/mood coherence: does mood/lighting/palette match the story's tone?
 Then decide: if issues materially hurt the scene, emit a corrected revisedScenePlan fixing them (respect all schema constraints — valid zoneIds, assetKeys only from known keys if you keep them, positions within ±40). If the plan is already good, omit revisedScenePlan.`,
-      prompt: `GAME: "${input.title}" (${input.genre})\n\nSOURCE MATERIAL:\n${context}\n\nSCENE PLAN TO REVIEW:\n${JSON.stringify(plan, null, 2)}`,
-      output: Output.object({ schema: critiqueSchema }),
+        prompt: `GAME: "${input.title}" (${input.genre})\n\nSOURCE MATERIAL:\n${context}\n\nSCENE PLAN TO REVIEW:\n${JSON.stringify(plan, null, 2)}`,
+        output: Output.object({ schema: critiqueSchema }),
+      })
+      return output
     })
 
     if (output.revisedScenePlan) {

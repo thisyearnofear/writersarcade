@@ -1,6 +1,6 @@
 import { generateText, Output } from 'ai'
 import { z } from 'zod'
-import { getStructuredOutputModel } from '@/lib/ai-model-compatibility'
+import { generateWithProviderFailover } from '@/lib/ai-model-compatibility'
 import type { UserAIPreferences } from '@/lib/user-ai-preferences.service'
 import { clampCopy } from './generation-prompts'
 
@@ -60,8 +60,6 @@ export class StoryPlannerService {
     input: StoryPlanInput,
     userPreferences?: UserAIPreferences
   ): Promise<StoryPlan> {
-    const model = getStructuredOutputModel(userPreferences)
-
     const context = [
       input.articleContext ? clampCopy(input.articleContext) : input.description ?? '',
       input.tagline,
@@ -69,14 +67,17 @@ export class StoryPlannerService {
       .filter(Boolean)
       .join('\n\n')
 
-    const { output } = await generateText({
-      model,
-      instructions: `You are the story architect for WritersArcade, an engine that turns source material into 5-panel interactive comics.
+    const output = await generateWithProviderFailover(userPreferences, async (model) => {
+      const { output } = await generateText({
+        model,
+        instructions: `You are the story architect for WritersArcade, an engine that turns source material into 5-panel interactive comics.
 Design ONE complete story blueprint from the provided concept. Keep the source's voice and claims intact — dramatize them, don't replace them.
 The plan is consumed by a fluid per-panel generator and an image system, so each 'arc' beat's 'scene' must describe ONE concrete visual subject with NO recap.
 Keep the player's hidden 'stakes' out of the player-visible text.`,
-      prompt: `SOURCE MATERIAL:\n${context}\n\nOUTPUT a StoryPlan for a "${input.genre}" comic (${input.subgenre ?? 'subgenre optional'}) titled "${input.title}".`,
-      output: Output.object({ schema: storyPlanSchema }),
+        prompt: `SOURCE MATERIAL:\n${context}\n\nOUTPUT a StoryPlan for a "${input.genre}" comic (${input.subgenre ?? 'subgenre optional'}) titled "${input.title}".`,
+        output: Output.object({ schema: storyPlanSchema }),
+      })
+      return output
     })
 
     return output

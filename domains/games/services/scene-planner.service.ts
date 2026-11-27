@@ -1,6 +1,6 @@
 import { generateText, Output } from 'ai'
 import { z } from 'zod'
-import { getStructuredOutputModel } from '@/lib/ai-model-compatibility'
+import { generateWithProviderFailover } from '@/lib/ai-model-compatibility'
 import type { UserAIPreferences } from '@/lib/user-ai-preferences.service'
 import { SCENE_ASSETS, sceneAssetVocabulary } from '@/lib/scene-assets'
 import type { StoryPlan } from './story-planner.service'
@@ -302,8 +302,6 @@ export class ScenePlannerService {
     userPreferences?: UserAIPreferences,
     call?: ScenePlannerCall,
   ): Promise<ScenePlan> {
-    const model = getStructuredOutputModel(userPreferences)
-
     const context = [
       input.articleContext ? clampCopy(input.articleContext) : input.description ?? '',
       input.storyPlan ? `STORY PLAN:\n${JSON.stringify(input.storyPlan, null, 2)}` : '',
@@ -311,14 +309,17 @@ export class ScenePlannerService {
       .filter(Boolean)
       .join('\n\n')
 
-    const { output } = await generateText({
-      model,
-      timeout: call?.timeoutMs,
-      maxRetries: call?.maxRetries,
-      instructions: `You are the set designer for WritersArcade dioramas — explorable 3D scenes generated from interactive comics.
+    const output = await generateWithProviderFailover(userPreferences, async (model) => {
+      const { output } = await generateText({
+        model,
+        timeout: call?.timeoutMs,
+        maxRetries: call?.maxRetries,
+        instructions: `You are the set designer for WritersArcade dioramas — explorable 3D scenes generated from interactive comics.
 Design ONE walkable scene that dramatizes the story plan's world. ${SCENE_RULES}`,
-      prompt: `SOURCE MATERIAL:\n${context}\n\nOUTPUT a ScenePlan for a "${input.genre}" diorama (${input.subgenre ?? 'subgenre optional'}) titled "${input.title}".`,
-      output: Output.object({ schema: scenePlanOutputSchema }),
+        prompt: `SOURCE MATERIAL:\n${context}\n\nOUTPUT a ScenePlan for a "${input.genre}" diorama (${input.subgenre ?? 'subgenre optional'}) titled "${input.title}".`,
+        output: Output.object({ schema: scenePlanOutputSchema }),
+      })
+      return output
     })
 
     // Referential integrity the schema can't express: game.objectiveIds and
@@ -340,16 +341,18 @@ Design ONE walkable scene that dramatizes the story plan's world. ${SCENE_RULES}
     userPreferences?: UserAIPreferences,
     call?: ScenePlannerCall,
   ): Promise<ScenePlan> {
-    const model = getStructuredOutputModel(userPreferences)
-    const { output } = await generateText({
-      model,
-      timeout: call?.timeoutMs,
-      maxRetries: call?.maxRetries,
-      instructions: `You revise an existing WritersArcade ScenePlan. Apply the visitor's instruction and return the FULL updated ScenePlan, not a diff.
+    const output = await generateWithProviderFailover(userPreferences, async (model) => {
+      const { output } = await generateText({
+        model,
+        timeout: call?.timeoutMs,
+        maxRetries: call?.maxRetries,
+        instructions: `You revise an existing WritersArcade ScenePlan. Apply the visitor's instruction and return the FULL updated ScenePlan, not a diff.
 The change must be visible: a request for night sets mood to night and shifts the palette; a request to add something adds an object with that label; a request to remove something removes it. Keep ids, positions, and copy for everything the instruction does not mention.
 ${SCENE_RULES}`,
-      prompt: `ORIGINAL PROMPT:\n${context.prompt}\n\nGENRE: ${context.genre}\n\nCURRENT PLAN:\n${JSON.stringify(plan)}\n\nINSTRUCTION:\n${instruction}\n\nOUTPUT the full revised ScenePlan.`,
-      output: Output.object({ schema: scenePlanOutputSchema }),
+        prompt: `ORIGINAL PROMPT:\n${context.prompt}\n\nGENRE: ${context.genre}\n\nCURRENT PLAN:\n${JSON.stringify(plan)}\n\nINSTRUCTION:\n${instruction}\n\nOUTPUT the full revised ScenePlan.`,
+        output: Output.object({ schema: scenePlanOutputSchema }),
+      })
+      return output
     })
     return sanitizeScenePlan(output)
   }

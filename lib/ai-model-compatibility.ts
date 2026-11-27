@@ -213,6 +213,96 @@ export function getStructuredOutputModel(userPreferences?: UserAIPreferences): C
   return getCompatibleFeatherlessModel(FEATHERLESS_MODEL);
 }
 
+export interface StructuredOutputCandidate {
+  provider: string
+  model: CompatibleLanguageModel
+}
+
+/**
+ * Every configured structured-output provider, in priority order. The
+ * selection-time chain in `getStructuredOutputModel` picks the first
+ * configured provider and stops — correct for preference, useless when that
+ * provider is up but out of credit (402) or erroring. Callers that cannot
+ * afford to die on one provider's billing state iterate this chain instead,
+ * failing over at runtime. Order mirrors `getStructuredOutputModel`.
+ */
+export function getStructuredOutputModelChain(userPreferences?: UserAIPreferences): StructuredOutputCandidate[] {
+  const chain: StructuredOutputCandidate[] = []
+  if (hasSandbaseConfiguration()) {
+    chain.push({ provider: 'sandbase', model: getCompatibleSandbaseModel(SANDBASE_DEFAULT_MODEL) })
+  }
+  if (hasFalConfiguration()) {
+    chain.push({ provider: 'fal', model: getCompatibleFalModel(FAL_DEFAULT_MODEL) })
+  }
+  if (hasGeminiConfiguration(userPreferences)) {
+    const apiKey = userPreferences?.googleApiKey || process.env.GOOGLE_API_KEY
+    if (apiKey) {
+      chain.push({ provider: 'gemini', model: getCompatibleGoogleModel('gemini-2.0-flash', apiKey) })
+    }
+  }
+  if (hasFeatherlessConfiguration()) {
+    chain.push({ provider: 'featherless', model: getCompatibleFeatherlessModel(FEATHERLESS_MODEL) })
+  }
+  if (hasVeniceConfiguration()) {
+    chain.push({ provider: 'venice', model: getCompatibleVeniceModel(VENICE_STRUCTURED_MODEL) })
+  }
+  if (chain.length === 0) {
+    chain.push({ provider: 'featherless', model: getCompatibleFeatherlessModel(FEATHERLESS_MODEL) })
+  }
+  return chain
+}
+
+/**
+ * Is this error worth trying the next provider for? Credit exhaustion (402),
+ * auth failure at the provider level (401/403), rate limits (429) and server
+ * errors (5xx) are all provider-state problems a sibling provider doesn't
+ * share. Schema/validation failures and caller aborts are not — they would
+ * fail identically everywhere, or the caller asked us to stop.
+ */
+export function isProviderFailoverError(error: unknown): boolean {
+  if (!error || typeof error !== 'object') return false
+  if ((error as { name?: string }).name === 'AbortError') return false
+  const status = (error as { statusCode?: number; status?: number }).statusCode
+    ?? (error as { status?: number }).status
+  if (typeof status !== 'number') {
+    // Network-level failures (no HTTP status at all) are worth failing over.
+    return (error as { name?: string }).name === 'AI_APICallError'
+  }
+  return status === 401 || status === 402 || status === 403 || status === 429 || status >= 500
+}
+
+/**
+ * Run a structured-output generation against every configured provider in
+ * priority order, failing over at runtime when a provider is down for
+ * billing/auth/server reasons. The selection-time priority chain alone cannot
+ * help here: it picks sandbase because the key exists, and a 402 from a key
+ * that exists but has no credit kills the request even when other providers
+ * sit configured and idle. Schema-validation failures and caller aborts are
+ * not failover-worthy — they would fail identically on every provider, so the
+ * first error is rethrown.
+ */
+export async function generateWithProviderFailover<T>(
+  userPreferences: UserAIPreferences | undefined,
+  run: (model: CompatibleLanguageModel) => Promise<T>,
+): Promise<T> {
+  const chain = getStructuredOutputModelChain(userPreferences)
+  let lastError: unknown
+  for (let i = 0; i < chain.length; i++) {
+    const candidate = chain[i]
+    try {
+      return await run(candidate.model)
+    } catch (error) {
+      lastError = error
+      const hasNext = i < chain.length - 1
+      if (!hasNext || !isProviderFailoverError(error)) throw error
+      logger.warn(
+        `[ai-failover] provider '${candidate.provider}' failed (${error instanceof Error ? error.message.slice(0, 120) : 'unknown'}) — failing over to '${chain[i + 1].provider}'`,
+      )
+    }
+  }
+  throw lastError
+}
+
 /**
  * Resolve a model for `generateObject` calls.
  *
