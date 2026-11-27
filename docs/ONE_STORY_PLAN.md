@@ -1,5 +1,15 @@
 # One story, three views — implementation plan
 
+> **Status update (Nov 28, 2026):** the standalone-world side of this plan
+> shipped as written (walk/read/watch on `/worlds/[slug]`). The object-model
+> unification has now crossed to the game side: a game's bundled scene renders
+> through the same three views at `/games/[slug]/scene` (walk), `/scene/comic`
+> (read) and `/scene/film` (watch), all derived by `beatsFromScene` from the
+> same `ScenePlan` type — no second model call, no extra cost. What remains of
+> this plan is Phase 2: articles pasted into `/worlds` should funnel into the
+> paid adaptation pipeline rather than stopping at a standalone world.
+
+
 A world, a comic, and a film are three readings of one `ScenePlan`. The
 lighthouse already stores that plan. This plan makes the other two readings
 real on that world, with no wallet and no second model call, then lets a new
