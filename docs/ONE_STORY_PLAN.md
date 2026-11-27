@@ -8,6 +8,16 @@
 > same `ScenePlan` type — no second model call, no extra cost. What remains of
 > this plan is Phase 2: articles pasted into `/worlds` should funnel into the
 > paid adaptation pipeline rather than stopping at a standalone world.
+>
+> **Phase 2 shipped (Nov 28, 2026):** `/worlds` accepts pasted articles (prompt
+> cap 1200→8000 across service, API and builder); the world comic carries the
+> "Illustrate this story" continuation into `/generate` (handoff by world slug —
+> article-length text can't ride a URL — with the prompt prefilled into the
+> pasted-copy path); `world_adaptation_started` is tracked and the funnel
+> dashboard reports the free→paid adaptation rate. Not done: the optional
+> `World.sourceUrl` provenance column (deferred — the prompt itself is the
+> provenance for pasted articles) and conversion threading into the Game row
+> (for now, games generated from a world are joinable by `promptText`).
 
 
 A world, a comic, and a film are three readings of one `ScenePlan`. The
