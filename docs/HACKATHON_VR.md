@@ -244,11 +244,24 @@ lamp. Judging Dec 2, 2026. What the first run taught:
   drafts a step plan, executes one node, then waits. For deadline work,
   budget a click per node; there is no fire-and-forget mode visible in the
   default UI.
-- **The agent self-revises.** Our run's first Smart Mesh output was rejected
-  by the agent itself as insufficiently low-poly; it inserted a concept-redraw
-  step ("unmistakable faceted low-poly game-prop geometry") and regenerated
-  the mesh. That is the iteration behavior the challenge judges reward, and
-  it happens autonomously.
+- **The agent self-revises — into a loop, if you let it.** Our run's first
+  Smart Mesh output was rejected by the agent itself as insufficiently
+  low-poly; it redrew the concept and regenerated — then did it again, and
+  again. Three concept redraws later it had burned credits and wall-clock on
+  aesthetic perfectionism while retopology, texturing, PBR and export sat
+  untouched, one generation hard-failed mid-loop, and at 6 steps the agent
+  went idle with the pipeline half-built. Self-revision is the behavior the
+  judges reward, but it has no internal stopping rule.
+- **Control mode means you are the producer, not the audience.** A single
+  chat directive — "use the most recent successful mesh, proceed to
+  retopology, do not redraw the concept again" — broke the loop immediately
+  and the agent complied. Left alone, the agent optimizes quality on the
+  first asset in the chain; shipping requires a human enforcing the
+  definition of done. For batch library work this is the key operational
+  fact: budget active supervision per asset, not fire-and-forget.
+- **Generations can hard-fail** ("Generation failed. Please try again" on a
+  Smart Mesh node). Failed tasks are refunded, but the retry is not always
+  automatic — the canvas may sit idle until told how to proceed.
 - **The node chain for our pipeline**: Generate Image (concept gate) →
   Smart Mesh → retopology → texture generation → PBR material maps → GLB
   export. The concept-image-first ordering is the cheap quality filter —
@@ -278,6 +291,12 @@ lamp. Judging Dec 2, 2026. What the first run taught:
   planner misses and common prompt subjects: expressive NPCs, signage,
   vehicles, furniture, market/food objects, artifacts, and interior props.
   Avoid one-off objects that only fit a single demo world.
+- **Price in supervision, not just credits.** The Nov 27 canvas run showed
+  the agent loop-revising the first asset until a human intervened. Batch
+  cost per asset is therefore credits *plus* a supervision round — plan for
+  an operator (human or scripted) confirming stage gates and enforcing
+  "good enough, proceed" per asset, or the library timeline stretches
+  unpredictably.
 - **Bake and compress.** Keep the offline guarantee: assets are committed or
   otherwise statically served, never fetched from Tripo at play time. Measure
   every accepted GLB after quantization/texture resize; reject or regenerate
