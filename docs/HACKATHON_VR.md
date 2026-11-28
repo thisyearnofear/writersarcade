@@ -262,6 +262,18 @@ lamp. Judging Dec 2, 2026. What the first run taught:
 - **Generations can hard-fail** ("Generation failed. Please try again" on a
   Smart Mesh node). Failed tasks are refunded, but the retry is not always
   automatic — the canvas may sit idle until told how to proceed.
+- **GLB export is subscription-gated — this is the real free-tier wall.**
+  Our pipeline completed end-to-end through PBR (concept → Smart Mesh →
+  retopology → texture → material maps, all visible in the shared canvas),
+  but the final GLB export refused: "GLB export did not finish because it
+  requires a subscription." The free tier's "15 exports (H2.5 only)" does
+  not cover a retopologized PBR pipeline output. Consequence for the asset
+  library: the credit math was never the constraint — **the export gate is
+  what forces Pro (£8/mo yearly) before a single production asset can leave
+  the tool**. Even the pilot cannot complete on free. The one exception to
+  test later: whether a plain H2.5-tier generation (no retopology/PBR chain)
+  exports within the free 15 — if so, low-fidelity background props could
+  still be prototyped free, but anything production-quality cannot.
 - **The node chain for our pipeline**: Generate Image (concept gate) →
   Smart Mesh → retopology → texture generation → PBR material maps → GLB
   export. The concept-image-first ordering is the cheap quality filter —
@@ -286,7 +298,10 @@ lamp. Judging Dec 2, 2026. What the first run taught:
   like the existing Kenney pack.
 - **Start with one pilot asset** for a subject that currently falls back to
   a primitive. Prove prompt → GLB → compression → manifest registration →
-  renderer placement before any batch spend.
+  renderer placement before any batch spend. Note the pilot itself requires
+  Pro: the Nov 27 run proved GLB export of a production pipeline output is
+  subscription-gated, so even a single pilot asset cannot leave Tripo on
+  the free tier.
 - **Batch only high-frequency gaps.** First target list should come from
   planner misses and common prompt subjects: expressive NPCs, signage,
   vehicles, furniture, market/food objects, artifacts, and interior props.
