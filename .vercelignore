@@ -1,0 +1,8 @@
+# Upload exclusions — Vercel builds the Next.js app at repo root only.
+# The Fastify API (apps/writersarcade-api) and iMessage agent deploy to the
+# VPS, not Vercel. Keep prisma/ (schema needed at build).
+/docs/
+/videos/
+/tmp/
+/tests/
+/apps/
